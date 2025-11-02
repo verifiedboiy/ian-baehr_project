@@ -1,0 +1,18 @@
+{
+  "balance": 0.0,
+  "profit": 41.4,
+  "pending": [
+    {
+      "id": 1,
+      "amount": 10.0,
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "amount": 10.0,
+      "status": "pending"
+    }
+  ],
+  "profit_step": 1.01,
+  "profit_multiplier": 10.0
+}

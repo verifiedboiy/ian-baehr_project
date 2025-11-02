@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid main-grid">
+  <!-- Balance -->
+  <div class="card big">
+    <h2>Balance</h2>
+    <p class="big-num" id="bal-box">${{ "%.2f"|format(balance) }}</p>
+    <p class="muted">Approved amounts only.</p>
+  </div>
+
+  <!-- Profit -->
+  <div class="card big">
+    <h2>Profit</h2>
+    <p class="big-num" id="profit-box">${{ "%.2f"|format(profit) }}</p>
+    <button type="button" id="profit-withdraw-btn">Withdraw</button>
+  </div>
+
+  <!-- Invest -->
+  <div class="card">
+    <h3>Invest on IAN BAEHR PROJECT</h3>
+    <form method="post" action="{{ url_for('invest') }}" class="inline-form">
+      <input type="number" name="amount" min="0" step="0.01" placeholder="Enter amount" required>
+      <button type="submit">Submit</button>
+    </form>
+    {% if submitted %}
+      <p class="notice" id="invest-msg">Please hold while we approve your payment.</p>
+    {% endif %}
+  </div>
+
+  <!-- Pending list -->
+  {% if pending %}
+  <div class="card">
+    <h3>Your requests</h3>
+    <ul class="list">
+      {% for p in pending %}
+      <li class="badge-{{ p.status }}">
+        #{{ p.id }} — ${{ "%.2f"|format(p.amount) }} — {{ p.status|upper }}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- this is the extra box for withdraw message -->
+  <div class="card" id="withdraw-box" style="display:none;">
+    <h3>Withdrawal</h3>
+    <p>Profit can withdraw at <strong>10k upwards only</strong>.</p>
+  </div>
+</div>
+
+<script>
+// live refresh
+setInterval(() => {
+  fetch("/api/state")
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById("bal-box").textContent = "$" + Number(d.balance).toFixed(2);
+      document.getElementById("profit-box").textContent = "$" + Number(d.profit).toFixed(2);
+    });
+}, 4000);
+
+// hide invest message after 5s
+const investMsg = document.getElementById("invest-msg");
+if (investMsg) {
+  setTimeout(() => {
+    investMsg.style.display = "none";
+  }, 5000);
+}
+
+// profit withdraw button
+const withdrawBtn = document.getElementById("profit-withdraw-btn");
+const withdrawBox = document.getElementById("withdraw-box");
+if (withdrawBtn && withdrawBox) {
+  withdrawBtn.addEventListener("click", () => {
+    withdrawBox.style.display = "block";
+    setTimeout(() => {
+      withdrawBox.style.display = "none";
+    }, 10000); // 10 seconds
+  });
+}
+</script>
+{% endblock %}
